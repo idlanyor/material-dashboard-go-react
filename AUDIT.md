@@ -44,4 +44,22 @@ Nilai rahasia sengaja **tidak** ditulis di dokumen ini, hanya lokasinya.
 API: `POST /login`, `/register`, `/logout`, `/password-forgot`, `/password-reset`, `GET /me`, `PATCH /me`, halaman landing `/`, seed admin `admin@jsonapi.com` / `secret` dan reseed terjadwal.
 Frontend: dashboard, tables, billing, notifications, profile, user profile (edit), RTL, sign in/up, lupa dan reset password, dark mode, configurator.
 
-Semua fitur di atas ada di versi Go + React Vite. Ringkasan perbaikannya ada di README.md.
+Semua fitur di atas ada di versi Go + React Vite.
+
+## 6. Status perbaikan di repo ini
+
+| Temuan | Status | Perbaikan dan tesnya |
+|---|---|---|
+| 1. Rahasia di riwayat git repo lama | Sebagian | Repo ini dimulai dari riwayat bersih dan tidak memuat rahasia apa pun; `.env` di-ignore. Kredensial lama tetap harus diganti oleh pemiliknya di MongoDB dan Mailtrap, dan riwayat repo lama tidak diubah. |
+| 2. JWT bisa dipalsukan | Selesai | Sign dan verify memakai `JWT_SECRET` yang sama, server menolak start tanpa secret yang layak, hanya HS256, `exp` wajib (`internal/auth/token_test.go`, `internal/config`). |
+| 3. Reset password rusak | Selesai | Token acak 32 byte, disimpan sebagai hash, sekali pakai, kedaluwarsa, token login lama ditolak setelah ganti password (`internal/httpapi/api_test.go`). |
+| Enumerasi user | Selesai | Pesan login salah selalu sama, forgot selalu 204. |
+| Tanpa rate limit | Selesai | 10 request/menit per IP di login, register, forgot, reset. |
+| Body rusak bikin crash | Selesai | JSON rusak dijawab 400, batas body 1 MB, recoverer untuk panic. |
+| PATCH /me | Selesai | Validasi panjang password dan format email, email unik (index MongoDB + cek di handler). |
+| CORS jadi 500 | Selesai | Whitelist origin; origin lain tidak mendapat header CORS. |
+| Link reset tidak di-encode | Selesai | Query di-encode, link di-escape di HTML, alamat penerima divalidasi (`internal/mail/mail_test.go`). |
+| 204 dengan body, cron, hack ID, dependensi tak terpakai | Selesai | Ditulis ulang di Go tanpa dependensi SQL; reseed memakai `SCHEDULE_HOUR`. |
+| Frontend (CRA, interceptor, MDInput, crash error, redirect) | Selesai | Vite 8.4.2, React 19.3.1, MUI 9.6.0, React Router 8.5.4 (versi terbaru di npm per 13 Des 2026), `npm audit` 0 kerentanan. |
+
+Belum diuji di sini: koneksi ke MongoDB sungguhan, jalan di browser sungguhan, dan `govulncheck`.

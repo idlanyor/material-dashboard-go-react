@@ -49,5 +49,5 @@ Perilaku API sengaja dibuat lebih aman; frontend sudah disesuaikan.
 
 ## Pengujian yang sudah jalan
 
-- Backend: `go vet`, `go test ./...` dan `go test -race ./...` lulus (config, token, store memory, semua endpoint). Uji store ke MongoDB asli jalan kalau `MONGODB_TEST_URI` di-set; belum diuji ke MongoDB sungguhan.
+- Backend: `go vet`, `go test ./...` dan `go test -race ./...` lulus untuk auth, config, httpapi, mail, seed dan store. Uji store ke MongoDB asli jalan kalau `MONGODB_TEST_URI` di-set; belum diuji ke MongoDB sungguhan.
 - Frontend: `vite build` lulus, `npm audit` 0 kerentanan, 14 halaman dirender lewat SSR smoke test tanpa error atau warning React. Belum dicoba di browser sungguhan.
